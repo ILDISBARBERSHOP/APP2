@@ -2,7 +2,7 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-const CACHE_NAME = 'ildis-barbershop-test-v13';
+const CACHE_NAME = 'ildis-barbershop-test-v15';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -27,17 +27,19 @@ const messaging = firebase.messaging();
 
 // Ricezione notifica push in background (quando l'app è chiusa o telefono bloccato)
 messaging.onBackgroundMessage((payload) => {
-  const notif = (payload && payload.notification) || {};
   const data = (payload && payload.data) || {};
-  const title = notif.title || data.title || "ILDI'S BARBERSHOP";
-  const body = notif.body || data.body || "Hai un promemoria per il tuo appuntamento!";
+  const notif = (payload && payload.notification) || {};
+  const title = data.title || notif.title || "ILDI'S BARBERSHOP";
+  const body = data.body || notif.body || "Hai un promemoria per il tuo appuntamento!";
   const options = {
     body: body,
     icon: './icon-192.png',
     badge: './icon-192.png',
+    tag: data.tag || 'ildis-reminder',
+    renotify: true,
     vibrate: [200, 100, 200],
     requireInteraction: true,
-    data: { url: './' }
+    data: { url: data.url || './' }
   };
   return self.registration.showNotification(title, options);
 });
