@@ -2,7 +2,7 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-const CACHE_NAME = 'ildis-barbershop-test-v15';
+const CACHE_NAME = 'ildis-barbershop-test-v16';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
