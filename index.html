@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    
+    <!-- PWA Settings -->
+    <link rel="canonical" href="https://ildisbarbershop.github.io/APP/">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+    <!-- Apple iOS Settings -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="ILDI'S BARBER">
+    <meta name="application-name" content="ILDI'S BARBERSHOP">
+    <title>ILDI'S BARBERSHOP • Prenotazioni</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* Schermata di Caricamento Iniziale */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-logo {
+            width: 130px;
+            height: 130px;
+            border-radius: 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 25px;
+            object-fit: cover;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Iframe App a Schermo Intero */
+        #app-frame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            border: none;
+            display: block;
+            background: #050505;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* In-App Browser Detection Overlay (Instagram/Facebook) */
+        #inAppBrowserOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 5, 0.97);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 9999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .in-app-arrow-container {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            animation: iabBounce 1.4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .in-app-arrow-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+        }
+
+        .in-app-arrow-hint {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(20, 20, 20, 0.95);
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            white-space: nowrap;
+        }
+
+        @keyframes iabBounce {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-8px) translateX(6px); }
+        }
+
+        .in-app-card {
+            background: #111111;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 22px;
+            padding: 30px 24px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.05);
+            box-sizing: border-box;
+        }
+
+        .in-app-logo {
+            max-height: 58px;
+            max-width: 200px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            margin: 0 auto 16px auto;
+            display: block;
+        }
+
+        .in-app-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .in-app-desc {
+            font-size: 0.9rem;
+            color: #cccccc;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .in-app-steps {
+            background: #181818;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            text-align: left;
+            border: 1px solid #282828;
+        }
+
+        .in-app-step-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .in-app-step-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .in-app-step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #050505;
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .in-app-step-txt {
+            font-size: 0.88rem;
+            color: #e0e0e0;
+            line-height: 1.35;
+        }
+
+        .in-app-step-txt strong {
+            color: #ffffff;
+        }
+
+        .in-app-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .in-app-btn-white {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: #ffffff;
+            color: #050505;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: background 0.2s;
+        }
+
+        .in-app-btn-white:hover {
+            background: #f0f0f0;
+        }
+
+        .in-app-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: #1c1c1c;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 13px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .in-app-btn-outline:hover {
+            background: #282828;
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- In-App Browser Overlay (Instagram / Facebook) -->
+    <div id="inAppBrowserOverlay" style="display: none;">
+        <div class="in-app-arrow-container">
+            <div class="in-app-arrow-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+            </div>
+            <span class="in-app-arrow-hint">Tocca i 3 puntini qui</span>
+        </div>
+
+        <div class="in-app-card">
+            <img id="iab-logo" class="in-app-logo" src="icon-192.png" alt="ILDI'S BARBERSHOP">
+            <h2 class="in-app-title">Apri nel tuo Browser</h2>
+            <p class="in-app-desc">
+                Instagram limita le prenotazioni nel suo browser interno. Per prenotare al meglio e salvare l'app sul telefono, apri questa pagina in Safari o Chrome.
+            </p>
+
+            <div class="in-app-steps" id="iabIosGuide">
+                <div class="in-app-step-item">
+                    <div class="in-app-step-num">1</div>
+                    <div class="in-app-step-txt">In alto a destra tocca i <strong>3 puntini (...)</strong></div>
+                </div>
+                <div class="in-app-step-item">
+                    <div class="in-app-step-num">2</div>
+                    <div class="in-app-step-txt">Seleziona <strong>"Apri in Safari"</strong> o <strong>"Apri nel browser"</strong></div>
+                </div>
+            </div>
+
+            <div class="in-app-actions">
+                <a id="iabAndroidBtn" href="#" class="in-app-btn-white" style="display: none;">
+                    Apri in Google Chrome
+                </a>
+                <button type="button" class="in-app-btn-outline" onclick="copyIabLink()">
+                    Copia Link Prenotazione
+                </button>
+                <div id="iabCopyToast" style="display: none; color: #ffffff; font-size: 0.85rem; margin-top: 5px;">Link copiato negli appunti</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen con Logo -->
+    <div id="loader">
+        <img class="loader-logo" src="icon-192.png" alt="ILDI'S BARBERSHOP">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Web App Prenotazioni Iframe -->
+    <iframe id="app-frame" src="" allow="clipboard-write; payment; geolocation"></iframe>
+
+    <script>
+        // Gestione apertura da Instagram / Meta In-App Browser
+        function handleInAppBrowser() {
+            if (sessionStorage.getItem('dismiss_inapp_notice') === 'true') {
+                return;
+            }
+
+            var ua = navigator.userAgent || navigator.vendor || window.opera || '';
+            var isInstagramOrMeta = /Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(ua);
+
+            if (!isInstagramOrMeta) {
+                return;
+            }
+
+            var isAndroid = /android/i.test(ua);
+            var currentUrl = window.location.href;
+            var cleanUrl = currentUrl.replace(/^https?:\/\//, '');
+
+            var overlay = document.getElementById('inAppBrowserOverlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+            }
+
+            // Se Android: reindirizzamento automatico a Google Chrome tramite Android Intent
+            if (isAndroid) {
+                var chromeIntent = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
+                var androidBtn = document.getElementById('iabAndroidBtn');
+                if (androidBtn) {
+                    androidBtn.href = chromeIntent;
+                    androidBtn.style.display = 'inline-flex';
+                }
+                var iosGuide = document.getElementById('iabIosGuide');
+                if (iosGuide) {
+                    iosGuide.style.display = 'none';
+                }
+                try {
+                    window.location.href = chromeIntent;
+                } catch(e) {}
+                return;
+            }
+
+            // Se iOS: mostra indicatore e guida verso i 3 puntini
+            var iosGuide = document.getElementById('iabIosGuide');
+            if (iosGuide) {
+                iosGuide.style.display = 'block';
+            }
+        }
+
+        function copyIabLink() {
+            var url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(function() {
+                    showIabToast();
+                }).catch(function() {
+                    fallbackCopyIab(url);
+                });
+            } else {
+                fallbackCopyIab(url);
+            }
+        }
+
+        function fallbackCopyIab(text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showIabToast();
+            } catch(e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showIabToast() {
+            var toast = document.getElementById('iabCopyToast');
+            if (toast) {
+                toast.style.display = 'block';
+                setTimeout(function() { toast.style.display = 'none'; }, 3500);
+            }
+        }
+
+        function dismissIabOverlay() {
+            sessionStorage.setItem('dismiss_inapp_notice', 'true');
+            var overlay = document.getElementById('inAppBrowserOverlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        // Controllo immediato all'avvio
+        handleInAppBrowser();
+
+        // =========================================================================
+        // CONFIGURAZIONE STATO APP (MANUTENZIONE)
+        // Imposta IS_MAINTENANCE_MODE = true quando vuoi attivare la schermata di manutenzione.
+        // =========================================================================
+        const IS_MAINTENANCE_MODE = false;
+
+        // Se l'utente passa un parametro ?app=... nell'URL usa quello, altrimenti usa il link di default
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (IS_MAINTENANCE_MODE || urlParams.get('maintenance') === 'true') {
+            window.location.replace('manutenzione.html');
+        }
+
+        // =========================================================================
+        // CONFIGURAZIONE URL DI GOOGLE APPS SCRIPT
+        // Incolla qui sotto tra le virgolette il link del tuo Apps Script Web App:
+        // =========================================================================
+        const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5Hl2kD6ANV9T9NrJl4TQmkZ9usKaD2DeXSOL2vsxtC8UeQXKhY3ca6ue_ptUgzzxIWA/exec";
+
+        const scriptUrl = urlParams.get('app') || DEFAULT_APPS_SCRIPT_URL;
+
+        const iframe = document.getElementById('app-frame');
+        const loader = document.getElementById('loader');
+
+        // Rilevamento se l'app è aperta dalla schermata Home (Standalone / PWA in tempo reale)
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                             (window.navigator && window.navigator.standalone === true) ||
+                             urlParams.get('mode') === 'app' ||
+                             urlParams.get('mode') === 'standalone';
+
+        if (!isStandalone) {
+            try { localStorage.removeItem('ildis_app_installed'); } catch(e){}
+        }
+
+        if (scriptUrl && scriptUrl !== "INCOLLA_QUI_IL_TUO_LINK_APPS_SCRIPT") {
+            // Se l'app viene avviata da schermata Home (standalone), carica SEMPRE la pagina principale (operatore)
+            let finalUrl = scriptUrl;
+            if (isStandalone) {
+                finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'page=operatore&mode=app';
+            } else if (window.location.search && !urlParams.has('app')) {
+                finalUrl += (finalUrl.includes('?') ? '&' : '?') + window.location.search.substring(1);
+            }
+            iframe.src = finalUrl;
+
+            // Rimuove la schermata di caricamento quando l'iframe ha finito di caricare
+            iframe.onload = () => {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                }, 400);
+            };
+
+            // Fallback: nasconde comunque il loader dopo 4 secondi in caso di ritardi di rete
+            setTimeout(() => {
+                loader.classList.add('hidden');
+            }, 4000);
+        } else {
+            // Messaggio guida nel caso non sia stato ancora incollato il link
+            loader.innerHTML = `
+                <img class="loader-logo" src="icon-192.png" alt="ILDI'S BARBERSHOP">
+                <div style="max-width: 380px; text-align: center; padding: 20px; font-size: 0.95rem; line-height: 1.6; color: #ccc;">
+                    <strong style="color: #d4af37; font-size: 1.15rem; display: block; margin-bottom: 10px;">PWA ILDI'S BARBERSHOP PRONTA!</strong>
+                    Apri il file <code style="background: #222; padding: 2px 6px; border-radius: 4px; color: #fff;">pwa/index.html</code> e incolla il tuo link di Google Apps Script nella riga <code style="background: #222; padding: 2px 6px; border-radius: 4px; color: #fff;">DEFAULT_APPS_SCRIPT_URL</code>.
+                </div>
+            `;
+        }
+
+        // Registrazione del Service Worker + Firebase Push Notifications (Promemoria 30 min e 10 min prima)
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBLrw352IymXnN2Nc22o8sN9GjGqUF4MVA",
+            authDomain: "prenotazioni-568fa.firebaseapp.com",
+            projectId: "prenotazioni-568fa",
+            storageBucket: "prenotazioni-568fa.firebasestorage.app",
+            messagingSenderId: "493712429383",
+            appId: "1:493712429383:web:b08bab3e55da5a5c21bc62"
+        };
+        const FIREBASE_VAPID_KEY = "BGv24okI9LhMLGZoq6TmtMb3ABHPLXHxz84w4PdLr-dLx5J8xwStC6hVz6Ps4A5u_g142AA1yeb0b0ZndawVYSw";
+
+        let swRegistrationRef = null;
+        let firebaseMessagingRef = null;
+
+        function loadScriptTag(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        function showPushToast(msg) {
+            let toast = document.getElementById('ildisPushToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'ildisPushToast';
+                toast.style.cssText = 'position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#161616;color:#fff;border:1px solid rgba(212,175,55,0.65);border-radius:14px;padding:12px 18px;font-size:0.86rem;line-height:1.4;z-index:999999;max-width:92vw;box-shadow:0 12px 32px rgba(0,0,0,0.75);text-align:center;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => { toast.style.display = 'none'; }, 4500);
+        }
+
+        function syncPushTokenToServer(token, telefono, nome) {
+            if (!token || !scriptUrl || scriptUrl.indexOf('INCOLLA_QUI') !== -1) return;
+            const tel = telefono || localStorage.getItem('ildis_user_phone') || '';
+            const nm = nome || localStorage.getItem('ildis_user_name') || '';
+            try {
+                fetch(scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'registerPushToken',
+                        token: token,
+                        telefono: tel,
+                        nome: nm
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        function createPushFloatingBtn() {
+            if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+            if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
+            if (sessionStorage.getItem('ildis_push_dismissed') === '1') return;
+            if (document.getElementById('ildisPushBanner')) return;
+
+            const bar = document.createElement('div');
+            bar.id = 'ildisPushBanner';
+            bar.style.cssText = 'position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(15,15,15,0.96);border:1px solid rgba(212,175,55,0.55);border-radius:999px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px;z-index:99999;box-shadow:0 8px 26px rgba(0,0,0,0.75);max-width:94vw;';
+            bar.innerHTML =
+                '<span style="font-size:0.8rem;color:#f5f5f5;white-space:nowrap;">🔔 Avvisi 30 e 10 min prima</span>' +
+                '<button type="button" id="ildisPushEnableBtn" style="background:#d4af37;color:#050505;border:none;border-radius:999px;padding:7px 14px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">Attiva</button>' +
+                '<button type="button" id="ildisPushCloseBtn" style="background:none;border:none;color:#888;font-size:1.1rem;cursor:pointer;padding:0 4px;line-height:1;">&times;</button>';
+            document.body.appendChild(bar);
+
+            document.getElementById('ildisPushEnableBtn').addEventListener('click', () => {
+                attivaNotifichePush();
+            });
+            document.getElementById('ildisPushCloseBtn').addEventListener('click', () => {
+                sessionStorage.setItem('ildis_push_dismissed', '1');
+                bar.remove();
+            });
+        }
+
+        async function initFirebasePush() {
+            if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+            try {
+                await loadScriptTag('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+                await loadScriptTag('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                firebaseMessagingRef = firebase.messaging();
+
+                firebaseMessagingRef.onMessage((payload) => {
+                    const n = (payload && payload.notification) || {};
+                    if (n.title || n.body) {
+                        showPushToast((n.title ? n.title + ' — ' : '') + (n.body || ''));
+                    }
+                });
+
+                if (Notification.permission === 'granted' && swRegistrationRef) {
+                    const token = await firebaseMessagingRef.getToken({
+                        vapidKey: FIREBASE_VAPID_KEY,
+                        serviceWorkerRegistration: swRegistrationRef
+                    });
+                    if (token) {
+                        localStorage.setItem('ildis_fcm_token', token);
+                        syncPushTokenToServer(token);
+                    }
+                } else {
+                    setTimeout(createPushFloatingBtn, 2200);
+                }
+            } catch (err) {
+                console.log('Init Firebase Push:', err);
+            }
+        }
+
+        async function attivaNotifichePush() {
+            if (!('Notification' in window)) {
+                showPushToast('Su iPhone aggiungi prima l\'app alla schermata Home per attivare le notifiche.');
+                return;
+            }
+            try {
+                const permission = await Notification.requestPermission();
+                const bar = document.getElementById('ildisPushBanner');
+                if (bar) bar.remove();
+
+                if (permission !== 'granted') {
+                    showPushToast('Notifiche non attivate. Puoi abilitarle dalle impostazioni del browser.');
+                    return;
+                }
+
+                if (!firebaseMessagingRef) await initFirebasePush();
+                if (firebaseMessagingRef && swRegistrationRef) {
+                    const token = await firebaseMessagingRef.getToken({
+                        vapidKey: FIREBASE_VAPID_KEY,
+                        serviceWorkerRegistration: swRegistrationRef
+                    });
+                    if (token) {
+                        localStorage.setItem('ildis_fcm_token', token);
+                        syncPushTokenToServer(token);
+                        showPushToast('✅ Notifiche attive! Riceverai un avviso 30 e 10 min prima del taglio.');
+                    }
+                }
+            } catch (err) {
+                console.log('Errore attivazione push:', err);
+                showPushToast('Impossibile attivare le notifiche su questo browser.');
+            }
+        }
+
+        // Comunicazione con l'iframe di prenotazione (collega numero telefono al token push)
+        window.addEventListener('message', (event) => {
+            const msg = event && event.data;
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'ILDIS_LINK_PHONE' && msg.telefono) {
+                try {
+                    localStorage.setItem('ildis_user_phone', String(msg.telefono));
+                    if (msg.nome) localStorage.setItem('ildis_user_name', String(msg.nome));
+                } catch (e) {}
+                const savedToken = localStorage.getItem('ildis_fcm_token');
+                if (savedToken) {
+                    syncPushTokenToServer(savedToken, msg.telefono, msg.nome);
+                }
+            } else if (msg.type === 'ILDIS_REQUEST_PUSH') {
+                attivaNotifichePush();
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => {
+                        swRegistrationRef = reg;
+                        console.log('PWA Service Worker registrato con successo');
+                        try { reg.update(); } catch(e){}
+                        initFirebasePush();
+                    })
+                    .catch(err => console.log('Errore Service Worker:', err));
+            });
+        }
+
+    </script>
+</body>
+</html>

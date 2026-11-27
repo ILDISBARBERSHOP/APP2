@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- App "OWNER HUB" (area riservata al titolare) -->
+    <link rel="manifest" href="manifest-gestione.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+    <!-- Apple iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="OWNER HUB">
+    <meta name="application-name" content="OWNER HUB">
+    <title>OWNER HUB</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        #loader {
+            position: fixed;
+            inset: 0;
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            margin-bottom: 18px;
+            object-fit: cover;
+        }
+        .loader-title {
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            font-weight: 700;
+            color: #b5b5b5;
+            margin-bottom: 22px;
+        }
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #app-frame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            border: none;
+            display: block;
+            background: #050505;
+        }
+    </style>
+</head>
+<body>
+    <div id="loader">
+        <img class="loader-logo" src="icon-192.png" alt="ILDI'S BARBERSHOP">
+        <div class="loader-title">OWNER HUB</div>
+        <div class="spinner"></div>
+    </div>
+
+    <iframe id="app-frame" src="" title="Owner Hub" allow="clipboard-write; web-share"></iframe>
+
+    <script>
+        // =========================================================================
+        // LINK DELLA WEB APP DI GOOGLE APPS SCRIPT (lo stesso usato in index.html)
+        // =========================================================================
+        const DEFAULT_APPS_SCRIPT_URL = "INCOLLA_QUI_IL_LINK_EXEC_DEL_PROGETTO_DI_PROVA";
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const scriptUrl = urlParams.get('app') || DEFAULT_APPS_SCRIPT_URL;
+        const iframe = document.getElementById('app-frame');
+        const loader = document.getElementById('loader');
+
+        if (scriptUrl && scriptUrl.indexOf('INCOLLA_QUI') === -1) {
+            // Apre sempre la pagina nascosta di gestione
+            iframe.src = scriptUrl + (scriptUrl.indexOf('?') === -1 ? '?' : '&') + 'page=gestione';
+            iframe.onload = function() {
+                setTimeout(function() { loader.classList.add('hidden'); }, 400);
+            };
+            setTimeout(function() { loader.classList.add('hidden'); }, 5000);
+        } else {
+            loader.innerHTML =
+                '<img class="loader-logo" src="icon-192.png" alt="ILDI\'S BARBERSHOP">' +
+                '<div style="max-width: 360px; text-align: center; padding: 20px; font-size: 0.9rem; line-height: 1.6; color: #ccc;">' +
+                'Incolla il link della Web App di Google Apps Script nella riga <b>DEFAULT_APPS_SCRIPT_URL</b> di questo file.' +
+                '</div>';
+        }
+
+        // Service Worker (necessario su Android per l'installazione come app)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').catch(function() {});
+            });
+        }
+    </script>
+</body>
+</html>
