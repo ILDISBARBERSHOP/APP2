@@ -1,9 +1,9 @@
 {
-  "name": "ILDI'S BARBERSHOP",
-  "short_name": "ILDI'S BARBER",
+  "name": "ILDI'S BARBERSHOP TEST",
+  "short_name": "ILDI'S TEST",
   "description": "Prenota il tuo appuntamento online da ILDI'S BARBERSHOP",
-  "start_url": "https://ildisbarbershop.github.io/APP/?mode=app",
-  "scope": "https://ildisbarbershop.github.io/APP/",
+  "start_url": "./?mode=app",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#050505",
   "theme_color": "#050505",

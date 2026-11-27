@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#050505">
     
     <!-- PWA Settings -->
-    <link rel="canonical" href="https://ildisbarbershop.github.io/APP/">
+    <link rel="canonical" href="https://ildisbarbershop.github.io/APP2/">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -743,6 +743,9 @@
                 attivaNotifichePush();
             }
         });
+
+        // Mostra subito la campanella in alto a sinistra
+        createTopLeftBellBtn();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
