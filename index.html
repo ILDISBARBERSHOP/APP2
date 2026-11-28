@@ -475,10 +475,10 @@
 
         if (scriptUrl && scriptUrl !== "INCOLLA_QUI_IL_TUO_LINK_APPS_SCRIPT") {
             const pushFlag = (('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('ildis_push_enabled') !== '0' && !!localStorage.getItem('ildis_fcm_token')) ? '1' : '0';
-            // Se l'app viene avviata da schermata Home (standalone), carica SEMPRE la pagina principale (operatore)
+            // Se l'app viene avviata da schermata Home (standalone), carica SEMPRE la pagina principale (home)
             let finalUrl = scriptUrl;
             if (isStandalone) {
-                finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'page=operatore&mode=app&push=' + pushFlag;
+                finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'page=home&mode=app&push=' + pushFlag;
             } else if (window.location.search && !urlParams.has('app')) {
                 finalUrl += (finalUrl.includes('?') ? '&' : '?') + window.location.search.substring(1) + '&push=' + pushFlag;
             } else {
